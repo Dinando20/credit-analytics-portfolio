@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local secrets and generated data
+.env
+*.csv
+__pycache__/
+.vscode/
