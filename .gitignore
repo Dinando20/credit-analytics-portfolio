@@ -227,3 +227,11 @@ __marimo__/
 *.csv
 __pycache__/
 .vscode/
+
+# Power BI local files
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Power BI local files
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
