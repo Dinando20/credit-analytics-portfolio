@@ -52,7 +52,7 @@ flowchart LR
 ![Data quality page](powerbi/data_quality.png)
  
 - Star schema imported from the gold layer through the Databricks connector (SQL warehouse, Import mode).
-- 20 DAX measures in a `_Metrics` table, created with a Tabular Editor script ([`add_measures.csx`](powerbi/add_measures.csx)); readable copy in [`measures.dax`](powerbi/measures.dax).
+- 21 DAX measures in a `_Metrics` table, created with a Tabular Editor script ([`add_measures.csx`](powerbi/add_measures.csx)); readable copy in [`measures.dax`](powerbi/measures.dax).
 - Incremental contracts are calculated per channel × segment and then summed, because segments have very different baselines.
 - Custom theme: [`credit_portfolio_theme.json`](powerbi/credit_portfolio_theme.json).
  
