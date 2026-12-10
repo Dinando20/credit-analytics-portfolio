@@ -197,6 +197,7 @@ The rule was revised once. The first version said “Stop” for every differenc
 - **Last-touch attribution** credits only the latest contact; a customer contacted in several campaigns could be credited differently under another rule.
 - **Next steps:** schedule notebooks 01 to 04 as one Databricks Job, publish the report to the Power BI Service with scheduled refresh, and add an alert when a new data quality issue appears.
 
+
 ## Repository structure
 
 ```
