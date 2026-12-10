@@ -12,7 +12,16 @@ How many personal-loan contracts does a monthly pre-approved campaign **really**
  
 ## Architecture
  
-![Pipeline from generator to Power BI](docs/architecture.png)
+```mermaid
+flowchart LR
+    A[Generator<br/>pandas, 5 CSV] --> B[Bronze<br/>01 PySpark]
+    B --> C[Silver<br/>02 PySpark]
+    C --> D[Gold<br/>03 SQL]
+    D --> E[KPIs<br/>04 PySpark]
+    E --> F[Power BI<br/>2 pages, DAX]
+    C --> G[(dq_results<br/>+ quarantine)]
+    G -->|data quality page| F
+```
  
 | Step | Notebook | What it does |
 |---|---|---|
@@ -21,7 +30,7 @@ How many personal-loan contracts does a monthly pre-approved campaign **really**
 | Silver | `notebooks/02_silver_dq.py` | Types every column and runs 18 data quality checks: duplicates removed, broken rows quarantined, compliance issues flagged; history kept in `dq_results` |
 | Gold | `notebooks/03_gold.sql` | Last-touch attribution (30-day window, `ROW_NUMBER()`) and a star schema: 2 facts, 4 dimensions |
 | KPIs | `notebooks/04_campaign_kpis.py` | Contract rate contacted vs holdout, incremental contracts, cost per incremental contract, ROI and a recommendation per channel and segment |
-| Report | `powerbi/campaign_uplift.pbix` | Two pages: campaign impact and data quality |
+| Report | `powerbi/campaign_uplift.pbip` | Two pages: campaign impact and data quality |
  
 ## Results
  
