@@ -1,0 +1,108 @@
+// =====================================================================
+// Project 1 · Campaign uplift · DAX measures
+// Model: gold_fact_contact (fact) related to gold_dim_customer,
+//        gold_dim_campaign, gold_dim_channel and gold_dim_date.
+// Create an empty table "_Measures" and add every measure there.
+// Suggested display folders are given in brackets.
+// =====================================================================
+
+
+// ---------- [1 Volumes] ----------
+
+Contacts Contacted =
+CALCULATE ( COUNTROWS ( gold_fact_contact ), gold_fact_contact[test_group] = "treatment" )
+
+Contacts Holdout =
+CALCULATE ( COUNTROWS ( gold_fact_contact ), gold_fact_contact[test_group] = "control" )
+
+Contracts Contacted =
+CALCULATE ( SUM ( gold_fact_contact[is_converted_contract] ), gold_fact_contact[test_group] = "treatment" )
+
+Contracts Holdout =
+CALCULATE ( SUM ( gold_fact_contact[is_converted_contract] ), gold_fact_contact[test_group] = "control" )
+
+
+// ---------- [2 Rates] ----------
+// Format: Percentage, 2 decimals
+
+Contract Rate Contacted =
+DIVIDE ( [Contracts Contacted], [Contacts Contacted] )
+
+Contract Rate Holdout =
+DIVIDE ( [Contracts Holdout], [Contacts Holdout] )
+
+// Difference in percentage points. Format string: +0.00 "pp";-0.00 "pp";0.00 "pp"
+Difference vs Holdout (pp) =
+( [Contract Rate Contacted] - [Contract Rate Holdout] ) * 100
+
+
+// ---------- [3 Impact] ----------
+
+// Extra contracts the campaign generated.
+// Calculated per channel x segment and then summed, because the mix of
+// segments differs between groups: computing it once at total level would
+// mix segments with very different baselines and give a wrong number.
+Incremental Contracts =
+SUMX (
+    SUMMARIZE ( gold_fact_contact, gold_dim_channel[channel], gold_dim_customer[segment] ),
+    ( [Contract Rate Contacted] - [Contract Rate Holdout] ) * [Contacts Contacted]
+)
+
+// Sending cost only (email 0.01 EUR, SMS 0.06 EUR); holdout rows cost 0
+Sending Cost =
+SUM ( gold_fact_contact[cost_eur] )
+
+Cost per Incremental Contract =
+IF ( [Incremental Contracts] > 0, DIVIDE ( [Sending Cost], [Incremental Contracts] ) )
+
+Avg Margin per Contract =
+CALCULATE (
+    AVERAGE ( gold_fact_contact[expected_net_margin_eur] ),
+    gold_fact_contact[test_group] = "treatment"
+)
+
+Incremental Margin =
+SUMX (
+    SUMMARIZE ( gold_fact_contact, gold_dim_channel[channel], gold_dim_customer[segment] ),
+    ( [Contract Rate Contacted] - [Contract Rate Holdout] ) * [Contacts Contacted] * [Avg Margin per Contract]
+)
+
+// Format: Decimal number with "x" suffix, e.g. 0.0"x"
+ROI =
+DIVIDE ( [Incremental Margin] - [Sending Cost], [Sending Cost] )
+
+// Same rule as the 04_campaign_kpis notebook; use it in a table at channel x segment level
+Recommendation =
+SWITCH (
+    TRUE (),
+    ISBLANK ( [Contacts Holdout] ), BLANK (),
+    [Incremental Contracts] <= 0 || [ROI] < 0, "Stop",
+    [Difference vs Holdout (pp)] < 0.5, "Not proven",
+    "Keep and prioritise"
+)
+
+// Helper for conditional formatting of the Recommendation column (background colour by rules)
+Recommendation Colour =
+SWITCH ( [Recommendation], "Stop", "#D64550", "Not proven", "#F2A93B", "Keep and prioritise", "#2E9E6A" )
+
+
+// ---------- [4 Data quality] ----------
+// Based on gold_fact_contact and dq_results (no relationship needed for dq_results)
+
+Opt-out Breaches =
+SUM ( gold_fact_contact[dq_opt_out_breach] )
+
+Last DQ Run =
+CALCULATE ( MAX ( dq_results[run_ts] ), ALL ( dq_results ) )
+
+Checks Run (Last Run) =
+VAR LastRun = [Last DQ Run]
+RETURN CALCULATE ( COUNTROWS ( dq_results ), dq_results[run_ts] = LastRun )
+
+Checks With Issues (Last Run) =
+VAR LastRun = [Last DQ Run]
+RETURN CALCULATE ( COUNTROWS ( dq_results ), dq_results[run_ts] = LastRun, dq_results[status] = "ISSUES" )
+
+Rows Affected (Last Run) =
+VAR LastRun = [Last DQ Run]
+RETURN CALCULATE ( SUM ( dq_results[failed_rows] ), dq_results[run_ts] = LastRun )
