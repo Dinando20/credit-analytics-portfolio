@@ -38,9 +38,9 @@ How many personal-loan contracts does a monthly pre-approved campaign **really**
  
 ## Power BI report
  
-![Campaign impact page](powerbi/screenshots/campaign_impact.png)
+![Campaign impact page](powerbi/campaign_impact.png)
  
-![Data quality page](powerbi/screenshots/data_quality.png)
+![Data quality page](powerbi/data_quality.png)
  
 - Star schema imported from the gold layer through the Databricks connector (SQL warehouse, Import mode).
 - 20 DAX measures in a `_Measures` table, created with a Tabular Editor script ([`add_measures.csx`](powerbi/add_measures.csx)); readable copy in [`measures.dax`](powerbi/measures.dax).
