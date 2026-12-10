@@ -1,0 +1,81 @@
+table gold_dim_campaign
+	lineageTag: 3f76e7ed-e723-4c4e-967a-f7bded9bc267
+
+	column campaign_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 7e509482-686d-4e80-8c63-746a8362cd74
+		summarizeBy: none
+		sourceColumn: campaign_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column campaign_name
+		dataType: string
+		lineageTag: 73020ccd-cfb4-4341-a892-7a62dca9297f
+		summarizeBy: none
+		sourceColumn: campaign_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column product
+		dataType: string
+		lineageTag: 946844e5-13a8-4fdd-b3b5-c7abc034f7d8
+		summarizeBy: none
+		sourceColumn: product
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: c8716b56-d8f8-4f66-8553-8a92cfbcb965
+		summarizeBy: none
+		sourceColumn: start_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column end_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 5cc86ebf-a51c-477d-8ee9-449063af0e84
+		summarizeBy: none
+		sourceColumn: end_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column campaign_month
+		dataType: string
+		lineageTag: 42e95cc5-cadb-4b99-97b1-779dc06e9ae2
+		summarizeBy: none
+		sourceColumn: campaign_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column offer_apr
+		dataType: double
+		lineageTag: 450cc46d-2457-43c5-9a8e-ea68a535d926
+		summarizeBy: sum
+		sourceColumn: offer_apr
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition gold_dim_campaign = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs("dbc-8b9272be-3b29.cloud.databricks.com", "/sql/1.0/warehouses/b523862b663ab026", [Catalog=null, Database=null, QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    workspace_Database = Source{[Name="workspace",Kind="Database"]}[Data],
+				    campaign_Schema = workspace_Database{[Name="campaign",Kind="Schema"]}[Data],
+				    gold_dim_campaign_Table = campaign_Schema{[Name="gold_dim_campaign",Kind="Table"]}[Data]
+				in
+				    gold_dim_campaign_Table
+
+	annotation PBI_ResultType = Table
+

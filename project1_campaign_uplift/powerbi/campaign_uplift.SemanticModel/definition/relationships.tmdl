@@ -1,0 +1,16 @@
+relationship AutoDetected_5fc7bffa-e3c4-47b2-8481-0ef6a2e2e4c0
+	fromColumn: gold_fact_contact.customer_id
+	toColumn: gold_dim_customer.customer_id
+
+relationship AutoDetected_0e8d28a5-7a87-4102-aba5-895faf58af3e
+	fromColumn: gold_fact_contact.campaign_id
+	toColumn: gold_dim_campaign.campaign_id
+
+relationship AutoDetected_fc92cb4f-71bc-492b-adae-7fb037908c1e
+	fromColumn: gold_fact_contact.channel
+	toColumn: gold_dim_channel.channel
+
+relationship 374d6859-06af-1a26-8eb5-8e3c2fcee74a
+	fromColumn: gold_fact_contact.contact_date
+	toColumn: gold_dim_date.date
+

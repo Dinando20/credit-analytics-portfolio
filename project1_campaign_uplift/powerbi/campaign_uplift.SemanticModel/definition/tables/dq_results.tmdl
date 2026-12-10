@@ -1,0 +1,109 @@
+table dq_results
+	lineageTag: 8714f6a7-b2a8-48cc-9581-5885227dce35
+
+	column run_id
+		dataType: string
+		lineageTag: 80451f4c-44b3-4c1c-91e4-66efef9a1995
+		summarizeBy: none
+		sourceColumn: run_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column run_ts
+		dataType: dateTime
+		formatString: General Date
+		lineageTag: 43ebdd83-695d-4479-afc1-5ee86c36a72c
+		summarizeBy: none
+		sourceColumn: run_ts
+
+		annotation SummarizationSetBy = Automatic
+
+	column table_name
+		dataType: string
+		lineageTag: 7036dac9-cf04-47c6-9845-e44629f058c8
+		summarizeBy: none
+		sourceColumn: table_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column check_name
+		dataType: string
+		lineageTag: 214726b7-1ea3-44d7-ae4d-f866bbeae969
+		summarizeBy: none
+		sourceColumn: check_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column description
+		dataType: string
+		lineageTag: 0d84258e-e4ba-4022-bc7b-dc81e88cad84
+		summarizeBy: none
+		sourceColumn: description
+
+		annotation SummarizationSetBy = Automatic
+
+	column severity
+		dataType: string
+		lineageTag: 547afd24-94ed-4685-952d-fcd7fb3668b2
+		summarizeBy: none
+		sourceColumn: severity
+
+		annotation SummarizationSetBy = Automatic
+
+	column action
+		dataType: string
+		lineageTag: 08bc070c-9194-4346-8c17-a683092263fc
+		summarizeBy: none
+		sourceColumn: action
+
+		annotation SummarizationSetBy = Automatic
+
+	column failed_rows
+		dataType: int64
+		formatString: 0
+		lineageTag: 6d185d63-27b9-4582-89a4-cdaa923508d2
+		summarizeBy: sum
+		sourceColumn: failed_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_rows
+		dataType: int64
+		formatString: 0
+		lineageTag: 53332ceb-e0f2-45cf-af54-1fb02d69409a
+		summarizeBy: sum
+		sourceColumn: total_rows
+
+		annotation SummarizationSetBy = Automatic
+
+	column failed_pct
+		dataType: double
+		lineageTag: 8e078f3d-afba-4a54-b50f-a0c6f1e37b7f
+		summarizeBy: sum
+		sourceColumn: failed_pct
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column status
+		dataType: string
+		lineageTag: ccd0407f-1355-4fe6-ac2d-2695aef38bf1
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dq_results = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs("dbc-8b9272be-3b29.cloud.databricks.com", "/sql/1.0/warehouses/b523862b663ab026", [Catalog=null, Database=null, QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    workspace_Database = Source{[Name="workspace",Kind="Database"]}[Data],
+				    campaign_Schema = workspace_Database{[Name="campaign",Kind="Schema"]}[Data],
+				    dq_results_Table = campaign_Schema{[Name="dq_results",Kind="Table"]}[Data]
+				in
+				    dq_results_Table
+
+	annotation PBI_ResultType = Table
+

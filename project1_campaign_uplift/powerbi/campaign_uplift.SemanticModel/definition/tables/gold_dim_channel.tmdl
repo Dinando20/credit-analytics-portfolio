@@ -1,0 +1,42 @@
+table gold_dim_channel
+	lineageTag: fffb0d58-d8ec-47b7-973c-f935e3ed6332
+
+	column channel
+		dataType: string
+		lineageTag: c36ed4bb-ab52-46db-a3a0-23fed14dedf5
+		summarizeBy: none
+		sourceColumn: channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel_name
+		dataType: string
+		lineageTag: 73404667-081b-4d71-8bcf-050d6cc5a280
+		summarizeBy: none
+		sourceColumn: channel_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column cost_per_contact_eur
+		dataType: double
+		lineageTag: dde72466-ba3a-4096-818c-7085edce6f34
+		summarizeBy: none
+		sourceColumn: cost_per_contact_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition gold_dim_channel = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs("dbc-8b9272be-3b29.cloud.databricks.com", "/sql/1.0/warehouses/b523862b663ab026", [Catalog=null, Database=null, QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    workspace_Database = Source{[Name="workspace",Kind="Database"]}[Data],
+				    campaign_Schema = workspace_Database{[Name="campaign",Kind="Schema"]}[Data],
+				    gold_dim_channel_Table = campaign_Schema{[Name="gold_dim_channel",Kind="Table"]}[Data]
+				in
+				    gold_dim_channel_Table
+
+	annotation PBI_ResultType = Table
+

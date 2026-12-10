@@ -1,0 +1,275 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "355656ed4f0763a233b7",
+  "position": {
+    "x": 11.279461279461279,
+    "y": 213.18181818181816,
+    "z": 3000,
+    "height": 271.8350168350168,
+    "width": 852.72727272727263,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_dim_channel"
+                    }
+                  },
+                  "Property": "channel_name"
+                }
+              },
+              "queryRef": "gold_dim_channel.channel_name",
+              "nativeQueryRef": "channel_name"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_dim_customer"
+                    }
+                  },
+                  "Property": "segment"
+                }
+              },
+              "queryRef": "gold_dim_customer.segment",
+              "nativeQueryRef": "segment"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Metrics"
+                    }
+                  },
+                  "Property": "Contract Rate Contacted"
+                }
+              },
+              "queryRef": "_Metrics.Contract Rate Contacted",
+              "nativeQueryRef": "Contract Rate Contacted"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Metrics"
+                    }
+                  },
+                  "Property": "Contract Rate Holdout"
+                }
+              },
+              "queryRef": "_Metrics.Contract Rate Holdout",
+              "nativeQueryRef": "Contract Rate Holdout"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Metrics"
+                    }
+                  },
+                  "Property": "Difference vs Holdout (pp)"
+                }
+              },
+              "queryRef": "_Metrics.Difference vs Holdout (pp)",
+              "nativeQueryRef": "Difference vs Holdout (pp)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Metrics"
+                    }
+                  },
+                  "Property": "Incremental Contracts"
+                }
+              },
+              "queryRef": "_Metrics.Incremental Contracts",
+              "nativeQueryRef": "Incremental Contracts"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Metrics"
+                    }
+                  },
+                  "Property": "Sending Cost"
+                }
+              },
+              "queryRef": "_Metrics.Sending Cost",
+              "nativeQueryRef": "Sending Cost"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Metrics"
+                    }
+                  },
+                  "Property": "Cost per Incremental Contract"
+                }
+              },
+              "queryRef": "_Metrics.Cost per Incremental Contract",
+              "nativeQueryRef": "Cost per Incremental Contract"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Metrics"
+                    }
+                  },
+                  "Property": "Recommendation"
+                }
+              },
+              "queryRef": "_Metrics.Recommendation",
+              "nativeQueryRef": "Recommendation"
+            }
+          ]
+        }
+      }
+    },
+    "objects": {
+      "columnWidth": [
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "83.09898065914427D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Metrics.Cost per Incremental Contract"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "95.00663911181377D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Metrics.Difference vs Holdout (pp)"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "70.94699705692472D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Metrics.Contract Rate Holdout"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "88.24504703917619D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Metrics.Contract Rate Contacted"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "84.90066225165563D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Metrics.Incremental Contracts"
+          }
+        },
+        {
+          "properties": {
+            "value": {
+              "expr": {
+                "Literal": {
+                  "Value": "58.9735129994873D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "gold_dim_channel.channel_name"
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {}
+        }
+      ],
+      "values": [
+        {
+          "properties": {
+            "backColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "_Metrics"
+                        }
+                      },
+                      "Property": "Recommendation Colour"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "_Metrics.Recommendation"
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

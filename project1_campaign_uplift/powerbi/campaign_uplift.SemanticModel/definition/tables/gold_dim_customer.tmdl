@@ -1,0 +1,64 @@
+table gold_dim_customer
+	lineageTag: 88d41cfd-a0e0-420a-bc56-b760f174914f
+
+	column customer_id
+		dataType: int64
+		formatString: 0
+		lineageTag: e80ab80f-19e6-48af-a3f4-656c4b201c94
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column segment
+		dataType: string
+		lineageTag: 9cbe230b-b402-4b3b-a3de-543c224eb146
+		summarizeBy: none
+		sourceColumn: segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: 4f03e1f3-d424-4c58-894a-b6a81321768d
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column income_band
+		dataType: string
+		lineageTag: 519b361a-0aa8-4853-9969-5f23571561de
+		summarizeBy: none
+		sourceColumn: income_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column age_band
+		dataType: string
+		lineageTag: 185e1bfb-a526-46e9-9da0-b8f0679a2149
+		summarizeBy: none
+		sourceColumn: age_band
+
+		annotation SummarizationSetBy = Automatic
+
+	column marketing_opt_out
+		dataType: int64
+		formatString: 0
+		lineageTag: d7f98fd8-7d14-4084-824f-787b8d12dc59
+		summarizeBy: none
+		sourceColumn: marketing_opt_out
+
+		annotation SummarizationSetBy = Automatic
+
+	partition gold_dim_customer = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs("dbc-8b9272be-3b29.cloud.databricks.com", "/sql/1.0/warehouses/b523862b663ab026", [Catalog=null, Database=null, QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    workspace_Database = Source{[Name="workspace",Kind="Database"]}[Data],
+				    campaign_Schema = workspace_Database{[Name="campaign",Kind="Schema"]}[Data],
+				    gold_dim_customer_Table = campaign_Schema{[Name="gold_dim_customer",Kind="Table"]}[Data]
+				in
+				    gold_dim_customer_Table
+

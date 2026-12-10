@@ -1,0 +1,98 @@
+table gold_dim_date
+	lineageTag: 237db706-851c-4432-bece-d38b4c3d5657
+	dataCategory: Time
+
+	column date
+		dataType: dateTime
+		isKey
+		formatString: Long Date
+		lineageTag: d0a744e1-a238-4f0e-922c-7c8b1582225b
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 354663a7-dc70-4de9-907b-0fe39f88bdee
+		summarizeBy: sum
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: b57997e2-d7d3-4a66-ad76-91029b375bfb
+		summarizeBy: sum
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_number
+		dataType: int64
+		formatString: 0
+		lineageTag: 293ed628-219e-46ff-bf94-29fa846d694b
+		summarizeBy: sum
+		sourceColumn: month_number
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: d3a1d609-765c-4008-a768-aeae7c61031e
+		summarizeBy: none
+		sourceColumn: month_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_month
+		dataType: string
+		lineageTag: 6a736765-388e-4694-88a5-5bf570117f9e
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column week_of_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 703ddfd3-5742-42fd-8de3-2838214320bd
+		summarizeBy: sum
+		sourceColumn: week_of_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_week
+		dataType: int64
+		formatString: 0
+		lineageTag: b9bef1f1-5c23-4274-9648-aa40ec331581
+		summarizeBy: sum
+		sourceColumn: day_of_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_name
+		dataType: string
+		lineageTag: 81a2ab7d-44b0-440c-b045-927a588dfb3b
+		summarizeBy: none
+		sourceColumn: day_name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition gold_dim_date = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs("dbc-8b9272be-3b29.cloud.databricks.com", "/sql/1.0/warehouses/b523862b663ab026", [Catalog=null, Database=null, QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    workspace_Database = Source{[Name="workspace",Kind="Database"]}[Data],
+				    campaign_Schema = workspace_Database{[Name="campaign",Kind="Schema"]}[Data],
+				    gold_dim_date_Table = campaign_Schema{[Name="gold_dim_date",Kind="Table"]}[Data]
+				in
+				    gold_dim_date_Table
+
+	annotation PBI_ResultType = Table
+

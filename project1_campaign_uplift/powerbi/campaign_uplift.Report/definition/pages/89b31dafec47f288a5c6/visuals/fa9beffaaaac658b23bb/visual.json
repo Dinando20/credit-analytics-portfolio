@@ -1,0 +1,88 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.10.0/schema.json",
+  "name": "fa9beffaaaac658b23bb",
+  "position": {
+    "x": 11.279461279461279,
+    "y": 495.16835016835012,
+    "z": 5000,
+    "height": 204.15824915824913,
+    "width": 1317.4410774410774,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "gold_dim_campaign"
+                    }
+                  },
+                  "Property": "campaign_month"
+                }
+              },
+              "queryRef": "gold_dim_campaign.campaign_month",
+              "nativeQueryRef": "campaign_month",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Metrics"
+                    }
+                  },
+                  "Property": "Contract Rate Contacted"
+                }
+              },
+              "queryRef": "_Metrics.Contract Rate Contacted",
+              "nativeQueryRef": "Contract Rate Contacted"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Metrics"
+                    }
+                  },
+                  "Property": "Contract Rate Holdout"
+                }
+              },
+              "queryRef": "_Metrics.Contract Rate Holdout",
+              "nativeQueryRef": "Contract Rate Holdout"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "gold_dim_campaign"
+                  }
+                },
+                "Property": "campaign_month"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ]
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

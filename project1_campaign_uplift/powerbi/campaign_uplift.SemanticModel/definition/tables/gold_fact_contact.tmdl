@@ -1,0 +1,185 @@
+table gold_fact_contact
+	lineageTag: db6d38b5-2a90-4893-a84e-6e53d36e89ef
+
+	column contact_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 23a75483-f4bb-4b54-bcc5-ba59dbc579dd
+		summarizeBy: sum
+		sourceColumn: contact_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column campaign_id
+		dataType: int64
+		formatString: 0
+		lineageTag: af7f9e79-7aee-4a6c-9e43-6f16616137f2
+		summarizeBy: none
+		sourceColumn: campaign_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 5f0e4e55-3a68-47a5-9765-5e05eb4ea0c1
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel
+		dataType: string
+		lineageTag: d013127f-deb8-4169-aa04-be53cbf570af
+		summarizeBy: none
+		sourceColumn: channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column test_group
+		dataType: string
+		lineageTag: e91db608-fadc-4a87-b52f-0ec982b1e540
+		summarizeBy: none
+		sourceColumn: test_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_sent
+		dataType: int64
+		formatString: 0
+		lineageTag: fb74ea87-686c-407f-980c-eba9da63e108
+		summarizeBy: sum
+		sourceColumn: is_sent
+
+		annotation SummarizationSetBy = Automatic
+
+	column contact_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 1ed46969-04ed-46e5-a34f-39f7cfc503a5
+		summarizeBy: none
+		sourceColumn: contact_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column cost_eur
+		dataType: double
+		lineageTag: 985aa34b-5093-490f-84c8-6ecd844d8f13
+		summarizeBy: sum
+		sourceColumn: cost_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column dq_opt_out_breach
+		dataType: int64
+		formatString: 0
+		lineageTag: 056c75a2-3842-4e19-8b9d-6d09b6d8518b
+		summarizeBy: sum
+		sourceColumn: dq_opt_out_breach
+
+		annotation SummarizationSetBy = Automatic
+
+	column application_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 5b2ddf6c-23d1-4727-a2dc-95ef877ed76b
+		summarizeBy: sum
+		sourceColumn: application_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column application_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 73ff9f85-d0d1-4b61-a53e-9cf2287ebeff
+		summarizeBy: none
+		sourceColumn: application_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column days_to_application
+		dataType: int64
+		formatString: 0
+		lineageTag: 12599a9e-d4ac-4874-8bbc-f015b76210b0
+		summarizeBy: sum
+		sourceColumn: days_to_application
+
+		annotation SummarizationSetBy = Automatic
+
+	column contract_id
+		dataType: int64
+		formatString: 0
+		lineageTag: c1ff5dc2-6f61-4966-9974-8bb9f7260204
+		summarizeBy: sum
+		sourceColumn: contract_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column contract_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 3cf1de3e-2828-42ff-9f02-19e67d633c9d
+		summarizeBy: none
+		sourceColumn: contract_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column amount_financed
+		dataType: double
+		lineageTag: cd027c73-7581-4c89-985e-8e5d9ec041b6
+		summarizeBy: sum
+		sourceColumn: amount_financed
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column expected_net_margin_eur
+		dataType: double
+		lineageTag: e872517e-eb97-48db-8746-07452e948512
+		summarizeBy: sum
+		sourceColumn: expected_net_margin_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_converted_application
+		dataType: int64
+		formatString: 0
+		lineageTag: f0c65e75-2775-44e4-aba2-3276279a029c
+		summarizeBy: sum
+		sourceColumn: is_converted_application
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_converted_contract
+		dataType: int64
+		formatString: 0
+		lineageTag: 78d3074f-434d-425a-939d-abf6a5a81c15
+		summarizeBy: sum
+		sourceColumn: is_converted_contract
+
+		annotation SummarizationSetBy = Automatic
+
+	partition gold_fact_contact = m
+		mode: import
+		source =
+				let
+				    Source = DatabricksMultiCloud.Catalogs("dbc-8b9272be-3b29.cloud.databricks.com", "/sql/1.0/warehouses/b523862b663ab026", [Catalog=null, Database=null, QueryTags=null, EnableAutomaticProxyDiscovery=null, Implementation="2.0", Protocol=null]),
+				    workspace_Database = Source{[Name="workspace",Kind="Database"]}[Data],
+				    campaign_Schema = workspace_Database{[Name="campaign",Kind="Schema"]}[Data],
+				    gold_fact_contact_Table = campaign_Schema{[Name="gold_fact_contact",Kind="Table"]}[Data]
+				in
+				    gold_fact_contact_Table
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,26 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-GB
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["gold_dim_customer","gold_dim_campaign","gold_dim_channel","dq_results","gold_fact_contact","gold_dim_date","_Metrics"]
+
+annotation __TEdtr = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table gold_dim_customer
+ref table gold_dim_campaign
+ref table gold_dim_channel
+ref table dq_results
+ref table gold_fact_contact
+ref table gold_dim_date
+ref table _Metrics
+
+ref cultureInfo en-US
+
