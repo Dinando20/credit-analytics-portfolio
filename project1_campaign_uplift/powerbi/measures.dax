@@ -2,7 +2,7 @@
 // Project 1 · Campaign uplift · DAX measures
 // Model: gold_fact_contact (fact) related to gold_dim_customer,
 //        gold_dim_campaign, gold_dim_channel and gold_dim_date.
-// Create an empty table "_Measures" and add every measure there.
+// Create an empty table "_Metrics" and add every measure there.
 // Suggested display folders are given in brackets.
 // =====================================================================
 
@@ -106,3 +106,7 @@ RETURN CALCULATE ( COUNTROWS ( dq_results ), dq_results[run_ts] = LastRun, dq_re
 Rows Affected (Last Run) =
 VAR LastRun = [Last DQ Run]
 RETURN CALCULATE ( SUM ( dq_results[failed_rows] ), dq_results[run_ts] = LastRun )
+
+// 1 for rows of the most recent DQ run; use as a visual-level filter (is 1)
+Is Last DQ Run =
+IF ( MAX ( dq_results[run_ts] ) = [Last DQ Run], 1, 0 )

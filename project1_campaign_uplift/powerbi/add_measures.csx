@@ -1,20 +1,20 @@
 // =====================================================================
 // Tabular Editor C# script · Project 1 · Campaign uplift
-// Adds every DAX measure to the "_Measures" table, with display folders
+// Adds every DAX measure to the "_Metrics" table, with display folders
 // and format strings. Safe to run more than once: existing measures with
 // the same name are replaced.
 //
-// Before running: create an empty table "_Measures" in Power BI Desktop
-// (Home > Enter data > name it _Measures > Load).
+// Before running: create an empty table "_Metrics" in Power BI Desktop
+// (Home > Enter data > name it _Metrics > Load).
 // =====================================================================
 
-if (!Model.Tables.Contains("_Measures"))
+if (!Model.Tables.Contains("_Metrics"))
 {
-    Error("Table '_Measures' not found. Create it in Power BI Desktop first (Home > Enter data).");
+    Error("Table '_Metrics' not found. Create it in Power BI Desktop first (Home > Enter data).");
     return;
 }
 
-var t = Model.Tables["_Measures"];
+var t = Model.Tables["_Metrics"];
 
 // Helper: (re)create a measure with folder, format string and description
 Action<string, string, string, string, string> add = (name, folder, format, description, expression) =>
@@ -136,4 +136,8 @@ add("Rows Affected (Last Run)", "4 Data quality", fmtCount,
     @"VAR LastRun = [Last DQ Run]
 RETURN CALCULATE ( SUM ( dq_results[failed_rows] ), dq_results[run_ts] = LastRun )");
 
-Info("Done: " + t.Measures.Count + " measures in _Measures. Press Ctrl+S to save the changes to Power BI Desktop.");
+add("Is Last DQ Run", "4 Data quality", "0",
+    "1 for rows of the most recent DQ run; use as a visual filter (is 1)",
+    @"IF ( MAX ( dq_results[run_ts] ) = [Last DQ Run], 1, 0 )");
+
+Info("Done: " + t.Measures.Count + " measures in _Metrics. Press Ctrl+S to save the changes to Power BI Desktop.");
