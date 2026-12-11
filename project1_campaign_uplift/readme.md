@@ -31,6 +31,12 @@ flowchart LR
 | Gold | `notebooks/03_gold.sql` | Last-touch attribution (30-day window, `ROW_NUMBER()`) and a star schema: 2 facts, 4 dimensions |
 | KPIs | `notebooks/04_campaign_kpis.py` | Contract rate contacted vs holdout, incremental contracts, cost per incremental contract, ROI and a recommendation per channel and segment |
 | Report | `powerbi/campaign_uplift.pbip` | Two pages: campaign impact and data quality |
+
+### Orchestration
+
+The five steps run as one **Databricks Job** ([`jobs/campaign_uplift_pipeline.yml`](jobs/campaign_uplift_pipeline.yml)), on serverless compute. Each task depends on the previous one, and the job reads the notebooks straight from the `main` branch on GitHub, so what runs is always what is versioned. Every layer reconciles row counts and stops on a mismatch, so a failed check stops the job instead of loading partial data.
+
+![Databricks Job run: generate_data, bronze, silver_dq, gold, kpis](docs/job.png)
  
 ## Results
  
@@ -59,9 +65,8 @@ flowchart LR
 ## How to run
  
 1. Run `setup/00_create_schemas.sql` once (creates `workspace.campaign` and its `raw` volume).
-2. Run `data_generator/generate_campaign_data`.
-3. Run notebooks `01` to `04` in order.
-4. Open the `.pbip`, set the data source to your SQL warehouse and refresh.
+2. Create the job from [`jobs/campaign_uplift_pipeline.yml`](jobs/campaign_uplift_pipeline.yml) (or run `generate_campaign_data` and notebooks `01` to `04` in order).
+3. Open `powerbi/campaign_uplift.pbip`, set the data source to your SQL warehouse and refresh.
  
 ## Limitations
  

@@ -188,6 +188,18 @@ The rule was revised once. The first version said “Stop” for every differenc
 
 **Design.** A custom JSON theme (`credit_portfolio_theme.json`): green as the primary colour for the contacted group, grey for the holdout reference, dark blue headers, white card backgrounds, and green, amber and red reserved for good, neutral and bad.
 
+## Step 8: Orchestration as a Databricks Job
+
+The pipeline runs as one Databricks Job, `campaign_uplift_pipeline`, defined in `jobs/campaign_uplift_pipeline.yml`.
+
+- **Five notebook tasks in a chain:** `generate_data` → `bronze` → `silver_dq` → `gold` → `kpis`, each depending on the previous one, all on serverless compute.
+- **Source: Git.** The job reads the notebooks straight from the `main` branch on GitHub, so what runs is always what is versioned; no copy in the workspace can drift.
+- **Fails loudly.** The reconciliation `assert` at the end of bronze, silver and KPIs stops the task, and the tasks after it do not run.
+- **Why a Job and not a declarative ETL pipeline:** the notebooks are plain pandas and SQL. A Lakeflow Declarative Pipeline would need the layers rewritten as streaming tables and materialized views.
+- A clean run takes about two minutes. Each run appends its checks to `dq_results`, which is why the report filters on the latest run.
+
+![Databricks Job run](job.png)
+
 ## Limitations and next steps
 
 - **Synthetic data.** Patterns were planted on purpose; the project shows the method, not a real business finding.
@@ -195,7 +207,7 @@ The rule was revised once. The first version said “Stop” for every differenc
 - **Margin is simplified** to 4% of the financed amount, with no credit-risk cost.
 - **No statistical test.** Small differences are treated as “Not proven” by a business threshold (0.5 pp). The next step would be a significance test, done with a data science team, before moving budget.
 - **Last-touch attribution** credits only the latest contact; a customer contacted in several campaigns could be credited differently under another rule.
-- **Next steps:** schedule notebooks 01 to 04 as one Databricks Job, publish the report to the Power BI Service with scheduled refresh, and add an alert when a new data quality issue appears.
+- **Next steps:** publish the report to the Power BI Service with scheduled refresh after each job run, and add an alert when a new data quality issue appears.
 
 
 ## Repository structure
@@ -206,20 +218,23 @@ credit-analytics-portfolio/
 │   └── 00_create_schemas.sql
 ├── data_generator/
 │   └── generate_campaign_data.py
-├── project1_campaign_uplift/
-│   ├── notebooks/
-│   │   ├── 01_ingest_bronze.py
-│   │   ├── 02_silver_dq.py
-│   │   ├── 03_gold.sql
-│   │   └── 04_campaign_kpis.py
-│   └── powerbi/
-│       ├── campaign_uplift.pbix
-│       ├── measures.dax
-│       ├── add_measures.csx
-│       ├── credit_portfolio_theme.json
-│       └── screenshots
-├── project2_weekly_credit_kpis/
-└── docs/
+└── project1_campaign_uplift/
+    ├── notebooks/
+    │   ├── 01_ingest_bronze.py
+    │   ├── 02_silver_dq.py
+    │   ├── 03_gold.sql
+    │   └── 04_campaign_kpis.py
+    ├── jobs/
+    │   └── campaign_uplift_pipeline.yml
+    ├── powerbi/
+    │   ├── campaign_uplift.pbip (+ .Report and .SemanticModel folders)
+    │   ├── measures.dax
+    │   ├── add_measures.csx
+    │   ├── credit_portfolio_theme.json
+    │   └── campaign_impact.png, data_quality.png
+    └── docs/
+        ├── walkthrough.md
+        └── job.png
 ```
 
-Run order: `00_create_schemas.sql` once, then `generate_campaign_data`, then notebooks 01 to 04, then refresh the Power BI report.
+Run order: `00_create_schemas.sql` once, then the Databricks Job (generator and notebooks 01 to 04), then refresh the Power BI report.

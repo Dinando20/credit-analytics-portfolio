@@ -47,4 +47,3 @@ resources:
           spec:
             environment_version: "6"
       performance_target: PERFORMANCE_OPTIMIZED
-      parent_path: /Workspace/Users/diogo.fsp.maia@gmail.com
