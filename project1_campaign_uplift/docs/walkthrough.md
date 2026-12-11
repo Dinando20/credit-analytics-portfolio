@@ -12,7 +12,7 @@ A personal portfolio project built on fully synthetic data that models a consume
 | **Decision supported** | Stop SMS to recent borrowers (no extra contracts). Retest email to prospects and recent borrowers before scaling. Prioritise past borrowers, where SMS almost doubles the contract rate. |
 | **Result** | 849 incremental contracts across six campaigns. Contacts that added nothing cost about EUR 640 in SMS alone; past borrowers by SMS gave +2.1 pp and 311 extra contracts. A data quality layer caught 1,150 problem rows, including 150 opt-out breaches. |
 
-**Stack:** Python and PySpark, SQL, Databricks Free Edition (Unity Catalog, Delta tables, Git folders), GitHub, Power BI Desktop with DAX and Tabular Editor.
+**Stack:** Python (pandas), SQL, Databricks Free Edition (Unity Catalog, Delta tables, Git folders), GitHub, Power BI Desktop with DAX and Tabular Editor.
 
 ## Architecture
 
@@ -59,16 +59,16 @@ Notebook `data_generator/generate_campaign_data.py` (Python, pandas and NumPy) w
 
 ## Step 3: Bronze ingestion
 
-Notebook `01_ingest_bronze.py` (PySpark) loads each CSV into a Delta table `workspace.campaign.bronze_<name>` exactly as it arrives.
+Notebook `01_ingest_bronze.py` (pandas) loads each CSV into a Delta table `workspace.campaign.bronze_<name>` exactly as it arrives. The data is small (about 120k rows), so all transformations in this project use pandas; Spark is only used to save each DataFrame as a table (`spark.createDataFrame(df).write.saveAsTable(...)`). At a larger scale the same logic would move to PySpark.
 
-- **Every column read as string** (`inferSchema = False`): nothing is lost or silently coerced at ingestion; typing happens in silver.
-- **Two audit columns:** `_source_file` (from `_metadata.file_path`, for lineage) and `_ingested_at` (load timestamp).
+- **Every column read as text** (`pd.read_csv(dtype=str, keep_default_na=False)`): nothing is lost or silently converted at ingestion; typing happens in silver.
+- **Two audit columns:** `_source_file` (the file path, for lineage) and `_ingested_at` (load timestamp).
 - **Full reload** (`mode("overwrite")`), because the generator rewrites the files on every run.
 - **Reconciliation:** row count in each file versus row count in its table. The notebook stops with an `assert` if any pair does not match, so a scheduled job would fail visibly instead of loading partial data. Result: 5 of 5 tables OK.
 
 ## Step 4: Silver layer and data quality
 
-Notebook `02_silver_dq.py` (PySpark) casts every column to its proper type (ids to `bigint`, dates with `to_date`, money to `decimal`) and runs 18 data quality checks. Each check has one of three actions:
+Notebook `02_silver_dq.py` (pandas) converts every column to its proper type (ids with `pd.to_numeric`, dates with `pd.to_datetime`, invalid values becoming missing) and runs 18 data quality checks. Each check has one of three actions:
 
 - **Removed:** the row is dropped (exact duplicates).
 - **Quarantined:** the row moves to a `*_quarantine` table with a `dq_reason` column and stays out of the analysis.
@@ -88,8 +88,8 @@ Notebook `02_silver_dq.py` (PySpark) casts every column to its proper type (ids 
 
 **How it is built**
 
-- Duplicates are found with a window function: `row_number()` over campaign, customer and channel, keeping the lowest `contact_id`.
-- Each check is a boolean `dq_*` column; the quarantine reason is built with `concat_ws` over the flags a row breaks.
+- Duplicates are found with `duplicated()` on campaign, customer and channel after sorting by `contact_id`, keeping the lowest `contact_id` (and the earliest date if two copies disagree).
+- Each check is a boolean `dq_*` column; matches against customers and campaigns use `merge(..., indicator=True)` to spot rows with no match, and the quarantine reason lists the flags a row breaks.
 - A `log_check` helper records each result (run id, timestamp, table, check, severity, action, failed rows, total rows, %) and the notebook **appends** them to `dq_results`, which keeps the history of every run and feeds the Power BI quality page.
 - **Reconciliation:** bronze 120,790 = silver 119,790 + quarantine 400 + duplicates removed 600. The notebook asserts this equality, so no row can disappear unnoticed.
 
@@ -124,7 +124,7 @@ In `gold_fact_contact` a contact counts as converted once: a second `ROW_NUMBER(
 
 ## Step 6: Campaign KPIs
 
-Notebook `04_campaign_kpis.py` (PySpark) answers the business question with aggregations and simple arithmetic: how many contracts did the campaign add, and at what cost? The campaign's real effect is the difference between the contacted group and the holdout group.
+Notebook `04_campaign_kpis.py` (pandas, `groupby` and `agg`) answers the business question with aggregations and simple arithmetic: how many contracts did the campaign add, and at what cost? The campaign's real effect is the difference between the contacted group and the holdout group.
 
 | KPI | Formula |
 | --- | --- |

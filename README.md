@@ -36,7 +36,7 @@ credit-analytics-portfolio/
  
 ## Stack
  
-Python · PySpark · SQL · Databricks Free Edition (Unity Catalog, Delta tables, Git folders, Jobs) · Power BI · DAX · Tabular Editor · GitHub
+Python (pandas) · SQL · Databricks Free Edition (Unity Catalog, Delta tables, Git folders, Jobs) · Power BI · DAX · Tabular Editor · GitHub
  
 ## Author
  

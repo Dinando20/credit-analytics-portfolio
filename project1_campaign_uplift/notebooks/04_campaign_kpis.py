@@ -18,7 +18,7 @@
 # MAGIC | ROI | (incremental margin − sending cost) / sending cost |
 # MAGIC
 # MAGIC Notes: cost = sending cost only (email €0.01, SMS €0.06). Margin = 4% of the financed amount (simplified).
-# MAGIC All data is synthetic.
+# MAGIC All data is synthetic. The work is done in **pandas**; Spark only reads and saves the tables.
 # MAGIC
 # MAGIC Output tables:
 # MAGIC - `gold_campaign_results`: campaign × channel × segment × group, additive counts for Power BI
@@ -31,10 +31,15 @@
 
 # COMMAND ----------
 
-from pyspark.sql import functions as F
+import numpy as np
+import pandas as pd
 
 CATALOG = "workspace"
 SCHEMA = "campaign"
+
+# Business rule: a difference below 0.5 pp is too small to trust with groups of this size,
+# so we do not scale those combinations until a new test confirms them
+MIN_DIFFERENCE_PP = 0.5
 
 
 def tbl(name):
@@ -42,9 +47,17 @@ def tbl(name):
     return f"{CATALOG}.{SCHEMA}.{name}"
 
 
-# Business rule: a difference below 0.5 pp is too small to trust with groups of this size,
-# so we do not scale those combinations until a new test confirms them
-MIN_DIFFERENCE_PP = 0.5
+def read_table(name):
+    """Read a Unity Catalog table into pandas."""
+    return spark.table(tbl(name)).toPandas()
+
+
+def save_table(df, name):
+    """Save a pandas DataFrame as a Delta table, replacing the previous version."""
+    (spark.createDataFrame(df)
+          .write.mode("overwrite")
+          .option("overwriteSchema", True)
+          .saveAsTable(tbl(name)))
 
 # COMMAND ----------
 
@@ -53,10 +66,13 @@ MIN_DIFFERENCE_PP = 0.5
 # COMMAND ----------
 
 contacts = (
-    spark.table(tbl("gold_fact_contact"))
-    .join(spark.table(tbl("gold_dim_customer")).select("customer_id", "segment"), "customer_id")
-    .join(spark.table(tbl("gold_dim_campaign")).select("campaign_id", "campaign_month"), "campaign_id")
+    read_table("gold_fact_contact")
+    .merge(read_table("gold_dim_customer")[["customer_id", "segment"]], on="customer_id")
+    .merge(read_table("gold_dim_campaign")[["campaign_id", "campaign_month"]], on="campaign_id")
 )
+# Numeric columns as plain floats (Spark decimals arrive as Python Decimal objects)
+for col in ["cost_eur", "expected_net_margin_eur"]:
+    contacts[col] = contacts[col].astype(float)
 
 # COMMAND ----------
 
@@ -66,17 +82,17 @@ contacts = (
 
 campaign_results = (
     contacts
-    .groupBy("campaign_id", "campaign_month", "channel", "segment", "test_group")
+    .groupby(["campaign_id", "campaign_month", "channel", "segment", "test_group"], as_index=False)
     .agg(
-        F.count("*").alias("contacts"),
-        F.sum("is_converted_application").alias("applications"),
-        F.sum("is_converted_contract").alias("contracts"),
-        F.sum("cost_eur").alias("sending_cost_eur"),
-        F.coalesce(F.sum("expected_net_margin_eur"), F.lit(0)).alias("margin_eur"),
+        contacts=("contact_id", "count"),
+        applications=("is_converted_application", "sum"),
+        contracts=("is_converted_contract", "sum"),
+        sending_cost_eur=("cost_eur", "sum"),
+        margin_eur=("expected_net_margin_eur", "sum"),   # missing margins (no contract) count as 0
     )
 )
 
-campaign_results.write.mode("overwrite").option("overwriteSchema", True).saveAsTable(tbl("gold_campaign_results"))
+save_table(campaign_results, "gold_campaign_results")
 
 # COMMAND ----------
 
@@ -84,56 +100,66 @@ campaign_results.write.mode("overwrite").option("overwriteSchema", True).saveAsT
 
 # COMMAND ----------
 
-is_contacted = F.col("test_group") == "treatment"
-is_holdout = F.col("test_group") == "control"
-
 # Step 1: put the contacted and holdout figures side by side, one row per channel and segment
+contacted = contacts[contacts["test_group"] == "treatment"]
+holdout = contacts[contacts["test_group"] == "control"]
+
 side_by_side = (
-    contacts
-    .groupBy("channel", "segment")
+    contacted.groupby(["channel", "segment"])
     .agg(
-        F.sum(F.when(is_contacted, 1).otherwise(0)).alias("contacts_contacted"),
-        F.sum(F.when(is_contacted, F.col("is_converted_contract")).otherwise(0)).alias("contracts_contacted"),
-        F.sum(F.when(is_holdout, 1).otherwise(0)).alias("contacts_holdout"),
-        F.sum(F.when(is_holdout, F.col("is_converted_contract")).otherwise(0)).alias("contracts_holdout"),
-        F.sum(F.when(is_contacted, F.col("cost_eur")).otherwise(0)).cast("double").alias("sending_cost_eur"),
-        F.avg(F.when(is_contacted, F.col("expected_net_margin_eur"))).cast("double").alias("avg_margin_per_contract_eur"),
+        contacts_contacted=("contact_id", "count"),
+        contracts_contacted=("is_converted_contract", "sum"),
+        sending_cost_eur=("cost_eur", "sum"),
+        avg_margin_per_contract_eur=("expected_net_margin_eur", "mean"),   # mean ignores missing margins
     )
+    .join(
+        holdout.groupby(["channel", "segment"])
+        .agg(
+            contacts_holdout=("contact_id", "count"),
+            contracts_holdout=("is_converted_contract", "sum"),
+        )
+    )
+    .reset_index()
 )
 
 # Step 2: derive the KPIs
-campaign_kpis = (
-    side_by_side
-    .withColumn("contract_rate_contacted_pct", F.round(100 * F.col("contracts_contacted") / F.col("contacts_contacted"), 2))
-    .withColumn("contract_rate_holdout_pct", F.round(100 * F.col("contracts_holdout") / F.col("contacts_holdout"), 2))
-    .withColumn("difference_pp", F.round(F.col("contract_rate_contacted_pct") - F.col("contract_rate_holdout_pct"), 2))
-    .withColumn("incremental_contracts", F.round(F.col("difference_pp") / 100 * F.col("contacts_contacted"), 0))
-    .withColumn("cost_per_incremental_contract_eur",
-                F.when(F.col("incremental_contracts") > 0,
-                       F.round(F.col("sending_cost_eur") / F.col("incremental_contracts"), 2)))
-    .withColumn("incremental_margin_eur", F.round(F.col("incremental_contracts") * F.col("avg_margin_per_contract_eur"), 0))
-    .withColumn("roi", F.round((F.col("incremental_margin_eur") - F.col("sending_cost_eur")) / F.col("sending_cost_eur"), 1))
-    .withColumn("recommendation",
-                F.when((F.col("incremental_contracts") <= 0) | (F.col("roi") < 0), "Stop: no extra contracts")
-                 .when(F.col("difference_pp") < MIN_DIFFERENCE_PP, "Not proven: retest before scaling")
-                 .otherwise("Keep and prioritise"))
-    .orderBy(F.col("difference_pp").desc())
-)
+kpis = side_by_side
+kpis["contract_rate_contacted_pct"] = (100 * kpis["contracts_contacted"] / kpis["contacts_contacted"]).round(2)
+kpis["contract_rate_holdout_pct"] = (100 * kpis["contracts_holdout"] / kpis["contacts_holdout"]).round(2)
+kpis["difference_pp"] = (kpis["contract_rate_contacted_pct"] - kpis["contract_rate_holdout_pct"]).round(2)
+kpis["incremental_contracts"] = (kpis["difference_pp"] / 100 * kpis["contacts_contacted"]).round(0)
+kpis["cost_per_incremental_contract_eur"] = np.where(
+    kpis["incremental_contracts"] > 0,
+    (kpis["sending_cost_eur"] / kpis["incremental_contracts"]).round(2),
+    np.nan)
+kpis["incremental_margin_eur"] = (kpis["incremental_contracts"] * kpis["avg_margin_per_contract_eur"]).round(0)
+kpis["roi"] = ((kpis["incremental_margin_eur"] - kpis["sending_cost_eur"]) / kpis["sending_cost_eur"]).round(1)
 
-campaign_kpis.write.mode("overwrite").option("overwriteSchema", True).saveAsTable(tbl("gold_campaign_kpis"))
+
+def recommend(row):
+    """Same rule as the Power BI 'Recommendation' measure."""
+    if row["incremental_contracts"] <= 0 or row["roi"] < 0:
+        return "Stop: no extra contracts"
+    if row["difference_pp"] < MIN_DIFFERENCE_PP:
+        return "Not proven: retest before scaling"
+    return "Keep and prioritise"
+
+
+kpis["recommendation"] = kpis.apply(recommend, axis=1)
+kpis = kpis.sort_values("difference_pp", ascending=False).reset_index(drop=True)
+
+save_table(kpis, "gold_campaign_kpis")
 
 # COMMAND ----------
 
-display(
-    campaign_kpis.select(
-        "channel", "segment",
-        "contacts_contacted", "contract_rate_contacted_pct",
-        "contacts_holdout", "contract_rate_holdout_pct",
-        "difference_pp", "incremental_contracts",
-        "sending_cost_eur", "cost_per_incremental_contract_eur", "roi",
-        "recommendation",
-    )
-)
+display(kpis[[
+    "channel", "segment",
+    "contacts_contacted", "contract_rate_contacted_pct",
+    "contacts_holdout", "contract_rate_holdout_pct",
+    "difference_pp", "incremental_contracts",
+    "sending_cost_eur", "cost_per_incremental_contract_eur", "roi",
+    "recommendation",
+]])
 
 # COMMAND ----------
 
@@ -142,14 +168,14 @@ display(
 # COMMAND ----------
 
 savings = (
-    campaign_kpis
-    .groupBy("recommendation")
+    kpis.groupby("recommendation", as_index=False)
     .agg(
-        F.sum("contacts_contacted").alias("contacts"),
-        F.round(F.sum("sending_cost_eur"), 0).alias("sending_cost_eur"),
-        F.sum("incremental_contracts").alias("incremental_contracts"),
+        contacts=("contacts_contacted", "sum"),
+        sending_cost_eur=("sending_cost_eur", "sum"),
+        incremental_contracts=("incremental_contracts", "sum"),
     )
 )
+savings["sending_cost_eur"] = savings["sending_cost_eur"].round(0)
 display(savings)
 
 # COMMAND ----------
@@ -159,12 +185,10 @@ display(savings)
 # COMMAND ----------
 
 # The detailed table must add up to the fact table
-fact_totals = spark.table(tbl("gold_fact_contact")).agg(
-    F.count("*").alias("contacts"), F.sum("is_converted_contract").alias("contracts")).first()
-results_totals = spark.table(tbl("gold_campaign_results")).agg(
-    F.sum("contacts").alias("contacts"), F.sum("contracts").alias("contracts")).first()
+fact_contacts, fact_contracts = len(contacts), int(contacts["is_converted_contract"].sum())
+results_contacts, results_contracts = int(campaign_results["contacts"].sum()), int(campaign_results["contracts"].sum())
 
-print(f"fact: {fact_totals['contacts']:,} contacts, {fact_totals['contracts']:,} contracts")
-print(f"results: {results_totals['contacts']:,} contacts, {results_totals['contracts']:,} contracts")
-assert fact_totals["contacts"] == results_totals["contacts"], "Contact totals do not match"
-assert fact_totals["contracts"] == results_totals["contracts"], "Contract totals do not match"
+print(f"fact: {fact_contacts:,} contacts, {fact_contracts:,} contracts")
+print(f"results: {results_contacts:,} contacts, {results_contracts:,} contracts")
+assert fact_contacts == results_contacts, "Contact totals do not match"
+assert fact_contracts == results_contracts, "Contract totals do not match"

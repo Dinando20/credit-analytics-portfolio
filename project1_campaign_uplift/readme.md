@@ -14,10 +14,10 @@ How many personal-loan contracts does a monthly pre-approved campaign **really**
  
 ```mermaid
 flowchart LR
-    A[Generator<br/>pandas, 5 CSV] --> B[Bronze<br/>01 PySpark]
-    B --> C[Silver<br/>02 PySpark]
+    A[Generator<br/>pandas, 5 CSV] --> B[Bronze<br/>01 pandas]
+    B --> C[Silver<br/>02 pandas]
     C --> D[Gold<br/>03 SQL]
-    D --> E[KPIs<br/>04 PySpark]
+    D --> E[KPIs<br/>04 pandas]
     E --> F[Power BI<br/>2 pages, DAX]
     C --> G[(dq_results<br/>+ quarantine)]
     G -->|data quality page| F
@@ -72,5 +72,5 @@ flowchart LR
  
 Full step-by-step walkthrough: [docs/walkthrough.md](docs/walkthrough.md)
  
-**Stack:** Python · PySpark · SQL · Databricks (Unity Catalog, Delta, Git folders) · Power BI · DAX · Tabular Editor · GitHub
+**Stack:** Python (pandas) · SQL · Databricks (Unity Catalog, Delta, Git folders) · Power BI · DAX · Tabular Editor · GitHub
  

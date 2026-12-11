@@ -3,8 +3,11 @@
 # MAGIC # 01 · Ingest raw CSV files into bronze tables
 # MAGIC
 # MAGIC Loads every CSV from the `raw` volume into a `bronze_*` Delta table **as it arrives**:
-# MAGIC all columns kept as strings (no type casting, no cleaning), plus two audit columns.
+# MAGIC all columns kept as text (no type casting, no cleaning), plus two audit columns.
 # MAGIC Typing, cleaning and data quality checks happen in the silver layer (`02_silver_dq`).
+# MAGIC
+# MAGIC The data is small (about 120k rows), so the work is done in **pandas**;
+# MAGIC Spark is only used to save each DataFrame as a table in Unity Catalog.
 # MAGIC
 # MAGIC | Source file | Target table |
 # MAGIC |---|---|
@@ -16,12 +19,25 @@
 
 # COMMAND ----------
 
-from pyspark.sql import functions as F
+import pandas as pd
 
 CATALOG = "workspace"
 SCHEMA = "campaign"
 RAW_PATH = f"/Volumes/{CATALOG}/{SCHEMA}/raw"
 SOURCES = ["customers", "campaigns", "contacts", "applications", "contracts"]
+
+
+def tbl(name):
+    """Fully qualified table name."""
+    return f"{CATALOG}.{SCHEMA}.{name}"
+
+
+def save_table(df, name):
+    """Save a pandas DataFrame as a Delta table, replacing the previous version."""
+    (spark.createDataFrame(df)
+          .write.mode("overwrite")
+          .option("overwriteSchema", True)
+          .saveAsTable(tbl(name)))
 
 # COMMAND ----------
 
@@ -30,28 +46,21 @@ SOURCES = ["customers", "campaigns", "contacts", "applications", "contracts"]
 # COMMAND ----------
 
 def read_raw_csv(name):
-    """Read a raw CSV with every column as string, so nothing is lost or coerced at ingestion."""
-    return (
-        spark.read
-        .option("header", True)
-        .option("inferSchema", False)
-        .csv(f"{RAW_PATH}/{name}.csv")
-    )
+    """Read a raw CSV with every column as text, so nothing is lost or converted at ingestion.
+    keep_default_na=False keeps empty cells as empty strings instead of NaN."""
+    return pd.read_csv(f"{RAW_PATH}/{name}.csv", dtype=str, keep_default_na=False)
 
+
+load_time = pd.Timestamp.now(tz="UTC")
+row_counts = {}
 
 for name in SOURCES:
-    target = f"{CATALOG}.{SCHEMA}.bronze_{name}"
-    df = (
-        read_raw_csv(name)
-        .withColumn("_source_file", F.col("_metadata.file_path"))   # lineage: which file each row came from
-        .withColumn("_ingested_at", F.current_timestamp())          # audit: when the row was loaded
-    )
-    # Full reload: the generator rewrites the files on every run
-    (df.write
-       .mode("overwrite")
-       .option("overwriteSchema", True)
-       .saveAsTable(target))
-    print(f"Loaded {target}")
+    df = read_raw_csv(name)
+    df["_source_file"] = f"{RAW_PATH}/{name}.csv"   # lineage: which file each row came from
+    df["_ingested_at"] = load_time                  # audit: when the row was loaded
+    save_table(df, f"bronze_{name}")
+    row_counts[name] = len(df)
+    print(f"Loaded {tbl('bronze_' + name)}: {len(df):,} rows")
 
 # COMMAND ----------
 
@@ -61,16 +70,20 @@ for name in SOURCES:
 
 results = []
 for name in SOURCES:
-    file_rows = read_raw_csv(name).count()
-    table_rows = spark.table(f"{CATALOG}.{SCHEMA}.bronze_{name}").count()
-    results.append((name, file_rows, table_rows, "OK" if file_rows == table_rows else "MISMATCH"))
+    table_rows = spark.table(tbl(f"bronze_{name}")).count()
+    results.append({
+        "source": name,
+        "file_rows": row_counts[name],
+        "table_rows": table_rows,
+        "status": "OK" if row_counts[name] == table_rows else "MISMATCH",
+    })
 
-reconciliation = spark.createDataFrame(results, "source string, file_rows long, table_rows long, status string")
+reconciliation = pd.DataFrame(results)
 display(reconciliation)
 
 # Stop the run if any table does not match its file (useful once this runs as a scheduled job)
-mismatches = [r for r in results if r[3] != "OK"]
-assert not mismatches, f"Row count mismatch in: {[m[0] for m in mismatches]}"
+mismatches = reconciliation[reconciliation["status"] != "OK"]
+assert mismatches.empty, f"Row count mismatch in: {list(mismatches['source'])}"
 
 # COMMAND ----------
 
