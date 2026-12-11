@@ -21,7 +21,9 @@
 import uuid
 
 import pandas as pd
+import pyarrow as pa
 from pyspark.sql import functions as F
+from pyspark.sql.pandas.types import from_arrow_schema
 
 CATALOG = "workspace"
 SCHEMA = "campaign"
@@ -44,10 +46,21 @@ def read_table(name):
     return spark.table(tbl(name)).toPandas()
 
 
+def spark_schema(df):
+    """Spark schema built from the pandas column types.
+    Needed for empty DataFrames (e.g. a quarantine table with no rows), where Spark has no values to infer types from."""
+    typed = df.astype({col: "string" for col in df.columns if df[col].dtype == object})
+    return from_arrow_schema(pa.Schema.from_pandas(typed, preserve_index=False))
+
+
 def save_table(df, name, date_columns=()):
     """Save a pandas DataFrame as a Delta table, replacing the previous version.
-    Date columns are stored as dates (pandas keeps them as timestamps); missing dates become NULL."""
-    sdf = spark.createDataFrame(df)
+    Date columns are stored as dates (pandas keeps them as timestamps); missing dates become NULL.
+    An empty DataFrame still replaces the table, so an old quarantine never lingers."""
+    if df.empty:
+        sdf = spark.createDataFrame([], spark_schema(df))
+    else:
+        sdf = spark.createDataFrame(df)
     for col in date_columns:
         sdf = sdf.withColumn(col, F.to_date(col))
     (sdf.write.mode("overwrite")
@@ -99,9 +112,13 @@ def log_check(table, check, severity, action, failed_rows, total_rows, descripti
 
 
 def reason_column(df, flags):
-    """List the DQ rules each row breaks, e.g. 'orphan_customer, date_outside_window'."""
-    return df[flags].apply(
-        lambda row: ", ".join(flag.replace("dq_", "") for flag in flags if row[flag]), axis=1)
+    """List the DQ rules each row breaks, e.g. 'orphan_customer, date_outside_window'.
+    Built row by row so it also works when df has no rows."""
+    reasons = [
+        ", ".join(flag.replace("dq_", "") for flag, is_broken in zip(flags, row) if is_broken)
+        for row in df[flags].itertuples(index=False)
+    ]
+    return pd.Series(reasons, index=df.index, dtype=object)
 
 # COMMAND ----------
 
