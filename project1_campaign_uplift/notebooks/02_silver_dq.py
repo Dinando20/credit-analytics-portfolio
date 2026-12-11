@@ -21,6 +21,7 @@
 import uuid
 
 import pandas as pd
+from pyspark.sql import functions as F
 
 CATALOG = "workspace"
 SCHEMA = "campaign"
@@ -45,14 +46,13 @@ def read_table(name):
 
 def save_table(df, name, date_columns=()):
     """Save a pandas DataFrame as a Delta table, replacing the previous version.
-    Date columns are stored as dates (not timestamps); missing dates become NULL."""
-    df = df.copy()
+    Date columns are stored as dates (pandas keeps them as timestamps); missing dates become NULL."""
+    sdf = spark.createDataFrame(df)
     for col in date_columns:
-        df[col] = df[col].dt.date.astype(object).where(df[col].notna(), None)
-    (spark.createDataFrame(df)
-          .write.mode("overwrite")
-          .option("overwriteSchema", True)
-          .saveAsTable(tbl(name)))
+        sdf = sdf.withColumn(col, F.to_date(col))
+    (sdf.write.mode("overwrite")
+        .option("overwriteSchema", True)
+        .saveAsTable(tbl(name)))
 
 # COMMAND ----------
 
@@ -179,8 +179,9 @@ contacts = pd.DataFrame({
 })
 contacts_total = len(contacts)
 
-# Check 1: duplicates on the business key (campaign + customer + channel); keep the lowest contact_id
-contacts = contacts.sort_values("contact_id")
+# Check 1: duplicates on the business key (campaign + customer + channel).
+# Keep the lowest contact_id; if two copies disagree, the earliest contact_date wins (a fixed, repeatable rule)
+contacts = contacts.sort_values(["contact_id", "contact_date"], kind="stable")
 is_duplicate = contacts.duplicated(["campaign_id", "customer_id", "channel"], keep="first")
 duplicates_removed = int(is_duplicate.sum())
 log_check("contacts", "duplicate_contact", "warning", "removed", duplicates_removed, contacts_total,
