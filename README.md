@@ -26,11 +26,19 @@ generator (Python) → raw volume (CSV) → bronze → silver + data quality →
 credit-analytics-portfolio/
 ├── setup/                         # one-time Unity Catalog setup
 ├── data_generator/                # synthetic data generators
+<<<<<<< HEAD
 └── project1_campaign_uplift/
     ├── notebooks/                 # 01 bronze · 02 silver + DQ · 03 gold · 04 KPIs
     ├── jobs/                      # Databricks Job definition (YAML)
     ├── powerbi/                   # Power BI project (.pbip), DAX, Tabular Editor script, theme, screenshots
     └── docs/                      # full walkthrough and job screenshot
+=======
+├── project1_campaign_uplift/
+│   ├── notebooks/                 # 01 bronze · 02 silver + DQ · 03 gold · 04 KPIs
+│   ├── powerbi/                   # .pbix, DAX, Tabular Editor script, theme, screenshots
+│   └── docs/                      # full walkthrough
+
+>>>>>>> d226e2793b7893c45379742cec303ca8e3f8117b
 ```
  
 ## Stack
