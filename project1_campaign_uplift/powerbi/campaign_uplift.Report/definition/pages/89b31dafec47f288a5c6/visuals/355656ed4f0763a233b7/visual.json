@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "gold_dim_channel.channel_name",
-              "nativeQueryRef": "channel_name"
+              "nativeQueryRef": "Channel",
+              "displayName": "Channel"
             },
             {
               "field": {
@@ -41,7 +42,8 @@
                 }
               },
               "queryRef": "gold_dim_customer.segment",
-              "nativeQueryRef": "segment"
+              "nativeQueryRef": "Segment",
+              "displayName": "Segment"
             },
             {
               "field": {
@@ -222,7 +224,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "58.9735129994873D"
+                  "Value": "82.40537506263809D"
                 }
               }
             }
@@ -271,5 +273,135 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "c5e4a363c0938affc9ab",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "gold_dim_channel"
+              }
+            },
+            "Property": "channel_name"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "f67500e665ae734d38c6",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "gold_dim_customer"
+              }
+            },
+            "Property": "segment"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "f884d6dd2ecc03834c26",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Metrics"
+              }
+            },
+            "Property": "Contract Rate Contacted"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "9895f0033919fef85c89",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Metrics"
+              }
+            },
+            "Property": "Contract Rate Holdout"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "4119c885ba8e18644849",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Metrics"
+              }
+            },
+            "Property": "Difference vs Holdout (pp)"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "e4b9dd065ac851a1d0d3",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Metrics"
+              }
+            },
+            "Property": "Incremental Contracts"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "eff59ff2a75668a8296c",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Metrics"
+              }
+            },
+            "Property": "Sending Cost"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "22232a6a34029e792d39",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Metrics"
+              }
+            },
+            "Property": "Cost per Incremental Contract"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "7b718b384c87eacb24c8",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Metrics"
+              }
+            },
+            "Property": "Recommendation"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
   }
 }

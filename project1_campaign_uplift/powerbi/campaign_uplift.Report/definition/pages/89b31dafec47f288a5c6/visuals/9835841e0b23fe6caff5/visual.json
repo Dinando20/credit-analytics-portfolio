@@ -27,8 +27,9 @@
                 }
               },
               "queryRef": "gold_dim_customer.segment",
-              "nativeQueryRef": "segment",
-              "active": true
+              "nativeQueryRef": "Segment",
+              "active": true,
+              "displayName": "Segment"
             }
           ]
         },
@@ -46,7 +47,8 @@
                 }
               },
               "queryRef": "gold_dim_channel.channel_name",
-              "nativeQueryRef": "channel_name"
+              "nativeQueryRef": "Channel",
+              "displayName": "Channel"
             }
           ]
         },
@@ -88,6 +90,100 @@
         "isDefaultSort": true
       }
     },
+    "objects": {
+      "legend": [
+        {
+          "properties": {
+            "showGradientLegend": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "valueAxis": [
+        {
+          "properties": {
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "ea62f7618c685d3eaff2",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "gold_dim_customer"
+              }
+            },
+            "Property": "segment"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "acc5a6684bae53230d08",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "gold_dim_channel"
+              }
+            },
+            "Property": "channel_name"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "a8bd54f398a0f249b295",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Metrics"
+              }
+            },
+            "Property": "Difference vs Holdout (pp)"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
   }
 }

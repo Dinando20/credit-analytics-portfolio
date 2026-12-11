@@ -11,7 +11,7 @@
         {
           "location": {
             "x": 0,
-            "y": 618.69725163787507
+            "y": 631.69725163787507
           },
           "nodeIndex": "dq_results",
           "nodeLineageTag": "8714f6a7-b2a8-48cc-9581-5885227dce35",
@@ -24,7 +24,7 @@
         {
           "location": {
             "x": 284,
-            "y": 26
+            "y": 39
           },
           "nodeIndex": "gold_dim_campaign",
           "nodeLineageTag": "3f76e7ed-e723-4c4e-967a-f7bded9bc267",
@@ -37,7 +37,7 @@
         {
           "location": {
             "x": 568,
-            "y": 74
+            "y": 87
           },
           "nodeIndex": "gold_dim_channel",
           "nodeLineageTag": "fffb0d58-d8ec-47b7-973c-f935e3ed6332",
@@ -50,7 +50,7 @@
         {
           "location": {
             "x": 852,
-            "y": 38
+            "y": 51
           },
           "nodeIndex": "gold_dim_customer",
           "nodeLineageTag": "88d41cfd-a0e0-420a-bc56-b760f174914f",
@@ -63,7 +63,7 @@
         {
           "location": {
             "x": 1093.720005582833,
-            "y": 615.0599190489196
+            "y": 628.0599190489196
           },
           "nodeIndex": "gold_dim_date",
           "nodeLineageTag": "237db706-851c-4432-bece-d38b4c3d5657",
@@ -76,10 +76,23 @@
         {
           "location": {
             "x": 527.89211779777929,
-            "y": 493.26660153361337
+            "y": 506.26660153361337
           },
           "nodeIndex": "gold_fact_contact",
           "nodeLineageTag": "db6d38b5-2a90-4893-a84e-6e53d36e89ef",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1377.720005582833,
+            "y": 309.34862581893753
+          },
+          "nodeIndex": "_Metrics",
+          "nodeLineageTag": "7ef5ab22-53d6-46e1-90e7-2862fe1b7dc7",
           "size": {
             "height": 300,
             "width": 234

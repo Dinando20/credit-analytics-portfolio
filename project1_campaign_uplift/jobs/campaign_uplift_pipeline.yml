@@ -1,0 +1,50 @@
+resources:
+  jobs:
+    campaign_uplift_pipeline:
+      name: campaign_uplift_pipeline
+      tasks:
+        - task_key: generate_data
+          notebook_task:
+            notebook_path: data_generator/generate_campaign_data
+            source: GIT
+          environment_key: Default
+        - task_key: bronze
+          depends_on:
+            - task_key: generate_data
+          notebook_task:
+            notebook_path: project1_campaign_uplift/notebooks/01_ingest_bronze
+            source: GIT
+          environment_key: Default
+        - task_key: silver_dq
+          depends_on:
+            - task_key: bronze
+          notebook_task:
+            notebook_path: project1_campaign_uplift/notebooks/02_silver_dq
+            source: GIT
+          environment_key: Default
+        - task_key: gold
+          depends_on:
+            - task_key: silver_dq
+          notebook_task:
+            notebook_path: project1_campaign_uplift/notebooks/03_gold
+            source: GIT
+          environment_key: Default
+        - task_key: kpis
+          depends_on:
+            - task_key: gold
+          notebook_task:
+            notebook_path: project1_campaign_uplift/notebooks/04_campaign_kpis
+            source: GIT
+          environment_key: Default
+      git_source:
+        git_url: https://github.com/Dinando20/credit-analytics-portfolio
+        git_provider: gitHub
+        git_branch: main
+      queue:
+        enabled: true
+      environments:
+        - environment_key: Default
+          spec:
+            environment_version: "6"
+      performance_target: PERFORMANCE_OPTIMIZED
+      parent_path: /Workspace/Users/diogo.fsp.maia@gmail.com

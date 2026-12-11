@@ -27,8 +27,9 @@
                 }
               },
               "queryRef": "gold_dim_campaign.campaign_month",
-              "nativeQueryRef": "campaign_month",
-              "active": true
+              "nativeQueryRef": "Month Campaign",
+              "active": true,
+              "displayName": "Month Campaign"
             }
           ]
         },
@@ -83,6 +84,80 @@
         ]
       }
     },
+    "objects": {
+      "valueAxis": [
+        {
+          "properties": {
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "categoryAxis": [
+        {
+          "properties": {
+            "showAxisTitle": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "0a39937758212cac969f",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "gold_dim_campaign"
+              }
+            },
+            "Property": "campaign_month"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "1fc2e6cfab486f561b60",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Metrics"
+              }
+            },
+            "Property": "Contract Rate Contacted"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "81bb76d853d9dd013efc",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Metrics"
+              }
+            },
+            "Property": "Contract Rate Holdout"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
   }
 }
