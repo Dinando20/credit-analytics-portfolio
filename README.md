@@ -7,7 +7,6 @@ Two end-to-end analytics projects in a **consumer-credit** setting, built on Dat
 | Project | Business question | What it shows |
 |---|---|---|
 | [1 · Campaign uplift](project1_campaign_uplift/) | Does the pre-approved personal-loan campaign add contracts that would not happen without it, and where is the budget wasted? | ETL in Python and SQL, 18 data quality checks, holdout comparison, attribution, star schema, KPIs and a Power BI report |
-| 2 · Weekly credit KPIs *(in progress)* | Are approval rate, average ticket and early arrears stable week by week and channel by channel? | Scheduled Databricks Job, data quality checks, weekly KPIs and threshold alerts |
  
 ## Architecture
  
@@ -31,7 +30,7 @@ credit-analytics-portfolio/
 │   ├── notebooks/                 # 01 bronze · 02 silver + DQ · 03 gold · 04 KPIs
 │   ├── powerbi/                   # .pbix, DAX, Tabular Editor script, theme, screenshots
 │   └── docs/                      # full walkthrough
-└── project2_.../
+
 ```
  
 ## Stack
